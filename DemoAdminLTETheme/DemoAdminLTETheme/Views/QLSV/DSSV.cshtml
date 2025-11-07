@@ -1,0 +1,123 @@
+﻿
+@{
+    ViewBag.Title = "DSSV";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<script>
+    function Del_confirm(id) {
+        if (confirm("Bạn có chắc chắn muốn xóa dữ liệu có id=" + id + " này không?")) {
+            //gọi API xóa.
+            var formData = new FormData();
+            formData.append('id', id);
+            //formData.append('id', JSON.stringify(id));
+
+            $.ajax({
+                type: "POST",
+                data: formData,
+                //data: JSON.stringify(lst),
+                contentType: "application/json; charset=utf-8",
+                url: window.location.origin + '/QLSV/Delete',
+                processData: false,
+                contentType: false,
+                cache: false,
+                success: function (response) {
+                    alert(response);
+                    //refresh lại trang.
+                    window.location.href = window.location.href;
+                },
+                error: function (data) {
+                    console.log(data);
+                }
+            });
+        }
+    }
+</script>
+
+<!--begin::App Content Header-->
+<div class="app-content-header">
+    <!--begin::Container-->
+    <div class="container-fluid">
+        <!--begin::Row-->
+        <div class="row">
+            <div class="col-sm-6"><h3 class="mb-0">Danh sách sinh viên</h3></div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-end">
+                    <li class="breadcrumb-item"><a href="#">QLSV</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">DSSV</li>
+                </ol>
+            </div>
+        </div>
+        <!--end::Row-->
+        <div class="row">
+            <div class="col-sm-12">
+                <a href="~/QLSV/ThemSV" class="btn btn-info" style="float:right">Thêm mới</a>
+            </div>
+            <div class="col-sm-12">
+                <table id="tbl_show" class="table table-bordered" >
+                   
+                </table>
+            </div>
+        </div>
+    </div>
+    <!--end::Container-->
+</div>
+<!--end::App Content Header-->
+<!--begin::App Content-->
+<div class="app-content">
+    <!--begin::Container-->
+    <div class="container-fluid">
+    </div>
+    <!--end::Container-->
+</div>
+<!--end::App Content-->
+
+<script>
+    var url_domain = window.location.origin;
+    //console.log(url_domain);
+
+    $.ajax({
+        type: "POST",
+        //data: formData,
+        //data: JSON.stringify(lst),
+        contentType: "application/json; charset=utf-8",
+        url: window.location.origin + '/QLSV/Lay_DSSV',
+        processData: false,
+        contentType: false,
+        cache: false,
+        success: function (response) {
+            console.log(response);
+            var dssv = JSON.parse(response);
+            console.log(dssv);
+
+            //lấy về đối tượng table trên trang view
+            var tbl_show = $("#tbl_show");
+            var html_str = "<thead><tr><th>STT</th><th>MSSV</th><th>Họ tên</th><th>Ngày sinh</th><th>Giới tính</th><th>Thao tác</th></tr></thead><tbody>";
+
+            for (var i = 0; i < dssv.length; i++) {
+                var sv = dssv[i];
+                html_str += "<tr><td>" + (i + 1) + "</td>"
+                    + "<td>" + sv.MSSV + "</td>"
+                    + "<td>" + sv.HoTen + "</td>";
+                var ngaysinh_format = "";
+                if (sv.NgaySinh) {
+                    var ngaysinh = sv.NgaySinh;
+                    var ngaysinh_year = ngaysinh.substring(0, 4);
+                    var ngaysinh_month = ngaysinh.substring(5, 7);
+                    var ngaysinh_day = ngaysinh.substring(8, 10);
+                    ngaysinh_format = ngaysinh_day + "/" + ngaysinh_month + "/" + ngaysinh_year;
+                }
+                
+                html_str += "<td>" + ngaysinh_format + "</td>";
+                html_str += "<td>" + sv.GioiTinh + "</td>";
+                /*html_str += "<td><a href='" + url_domain + "/QLSV/ChinhSua?id=" + sv.MSSV + "' class='btn btn-warning'>Sửa</a><button id='btn_del_" + sv.MSSV + "' class='btn btn-danger'>Xóa</a></td> </tr>";*/
+                html_str += "<td><a href='" + url_domain + "/QLSV/ChinhSua?id=" + sv.MSSV + "' class='btn btn-warning'>Sửa</a><button type='button' class='btn btn-danger' onclick='Del_confirm(" +sv.MSSV+ ")'>Xóa</button></td> </tr>";
+            }
+            html_str += "</tbody>";
+            tbl_show.html(html_str);
+        },
+        error: function (data) {
+            console.log(data);
+        }
+    });
+</script>
